@@ -1,0 +1,11 @@
+{
+  "name": "Krikbuzz Live",
+  "image": "mcr.microsoft.com/devcontainers/java:1-17-bookworm",
+  "forwardPorts": [5173, 8080, 3306],
+  "portsAttributes": {
+    "5173": {"label":"Krikbuzz Frontend","onAutoForward":"openBrowser"},
+    "8080": {"label":"Spring Boot API","onAutoForward":"notify"},
+    "3306": {"label":"MySQL","onAutoForward":"silent"}
+  },
+  "postCreateCommand": "cd krikbuzz-live/frontend && npm install"
+}

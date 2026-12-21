@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: krikbuzz
+      MYSQL_USER: krikbuzz
+      MYSQL_PASSWORD: krikbuzz
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["3306:3306"]
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost","-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  backend:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    volumes: ["./backend:/app"]
+    command: mvn spring-boot:run
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/krikbuzz?useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: krikbuzz
+      DB_PASSWORD: krikbuzz
+      DB_DRIVER: com.mysql.cj.jdbc.Driver
+      JWT_SECRET: ${JWT_SECRET:-change-this-development-secret-change-it-now-1234567890}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
+    ports: ["8080:8080"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+  frontend:
+    image: node:20
+    working_dir: /app
+    volumes: ["./frontend:/app"]
+    command: sh -c "npm install && npm run dev"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+    ports: ["5173:5173"]
+    depends_on: [backend]
+volumes:
+  mysql_data:

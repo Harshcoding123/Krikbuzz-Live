@@ -1,0 +1,2 @@
+export default function LeaderboardTable({rows=[]}){if(!rows.length)return <div className="empty">No predictions yet</div>
+return <div className="table-wrap"><table><thead><tr><th>Rank</th><th>Username</th><th>Points</th><th>Correct</th><th>Predictions</th></tr></thead><tbody>{rows.map(r=><tr key={r.userId}><td>{r.rank}</td><td>{r.username}</td><td><b>{r.points}</b></td><td>{r.correct}</td><td>{r.predictions}</td></tr>)}</tbody></table></div>}
